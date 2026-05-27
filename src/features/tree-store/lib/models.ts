@@ -12,7 +12,6 @@ export enum CategoryType {
 }
 
 export interface GridItem extends Item {
-  index: number
   categoryType: CategoryType
   categoryLabel: string
 }

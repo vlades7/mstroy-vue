@@ -11,7 +11,12 @@
 <script setup lang="ts">
 import { AgGridVue } from 'ag-grid-vue3'
 import { computed, ref } from 'vue'
-import { type ColDef, type GridOptions, type RowClassParams } from 'ag-grid-enterprise'
+import {
+  type ColDef,
+  type GridOptions,
+  type RowClassParams,
+  type ValueGetterParams,
+} from 'ag-grid-enterprise'
 import { TreeStore } from '../lib/tree-store.service'
 import { items } from '../lib/const'
 import { CategoryType, type GridItem, type Item } from '../lib/models'
@@ -53,9 +58,8 @@ const gridOptions: GridOptions<GridItem> = {
 }
 
 const rowData = computed<GridItem[]>(() => {
-  return treeStore.getAll().map((item, index) => ({
+  return treeStore.getAll().map((item) => ({
     ...item,
-    index: index + 1,
     name: item.label,
     categoryType: treeStore.getChildren(item.id).length ? CategoryType.Group : CategoryType.Element,
     categoryLabel: treeStore.getChildren(item.id).length ? 'Группа' : 'Элемент',
@@ -69,6 +73,9 @@ const columnDefs = ref<ColDef[]>([
     width: 80,
     headerStyle: { borderRight: '2px solid #ccc' },
     cellStyle: { fontWeight: 'bold' },
+    valueGetter: (params: ValueGetterParams) => {
+      return params.node?.rowIndex !== null ? params.node!.rowIndex + 1 : ''
+    },
   },
   {
     field: 'categoryLabel',
